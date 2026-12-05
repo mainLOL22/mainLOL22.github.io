@@ -210,6 +210,9 @@
         yesBtn.addEventListener('click', () => {
             questionCard.classList.add('hidden');
             successCard.classList.remove('hidden');
+            noBtn.style.display = 'none'; // <-- добавь эту строчку, чтобы кнопка «Нет» точно исчезла
+            launchHearts();
+        });
 
             // Салют из конфетти
             confetti({
