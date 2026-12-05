@@ -132,7 +132,7 @@
         <div class="gif-container">
             <img src="https://giphy.com" alt="Ура!">
         </div>
-        <h1>Урааа! Договорились! 🎉</h1>
+        <h1>Урааа!</h1>
         <p id="detailsText"></p>
         <a id="tgLink" href="#" class="tg-btn" target="_blank">Написать мне в тг</a>
     </div>
@@ -149,9 +149,9 @@
             "Точно нет?",
             "А если подумать?",
             "Кнопка сломалась!",
-            "Попробуй зеленую... то есть розовую!",
+            "розовая сука кнопка!!!",
             "Ну пожааалуйста 🥺",
-            "Я куплю тебе вкусняшку!",
+            "Я куплю тебе мороженку",
             "Не сдавайся, жми «Да»!"
         ];
 
@@ -169,30 +169,38 @@
         let noClickCount = 0;
         let yesScale = 1;
 
-        function moveNoButton(e) {
+            function moveNoButton(e) {
             if (e) e.preventDefault();
-            
             noClickCount++;
-            
-            // Меняем текст на кнопке «Нет»
+
+            // 1. Сначала меняем текст, чтобы узнать новую ширину кнопки
             const phraseIndex = Math.min(noClickCount - 1, phrases.length - 1);
             noBtn.textContent = phrases[phraseIndex];
 
-            // Увеличиваем кнопку «Да»
-            yesScale += 0.15;
+            // 2. Увеличиваем кнопку «Да» (но ограничиваем, чтобы не перекрыла весь экран)
+            yesScale = Math.min(yesScale + 0.15, 2.2);
             yesBtn.style.transform = `scale(${yesScale})`;
 
-            // Перемещаем кнопку «Нет» в случайное место экрана
-            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
-            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
-            
-            const randomX = Math.max(10, Math.floor(Math.random() * maxX));
-            const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+            // 3. Выносим кнопку в body, чтобы стили карточки не ломали координаты
+            if (noBtn.parentElement !== document.body) {
+                document.body.appendChild(noBtn);
+            }
+
+            // 4. Считаем безопасные границы экрана с отступом 24px от краев
+            const padding = 24;
+            const btnRect = noBtn.getBoundingClientRect();
+            const maxX = document.documentElement.clientWidth - btnRect.width - padding;
+            const maxY = document.documentElement.clientHeight - btnRect.height - padding;
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
 
             noBtn.style.position = 'fixed';
+            noBtn.style.zIndex = '999';
             noBtn.style.left = randomX + 'px';
             noBtn.style.top = randomY + 'px';
         }
+
 
         // Работает и для мыши, и для тапа на телефоне
         noBtn.addEventListener('mouseover', moveNoButton);
