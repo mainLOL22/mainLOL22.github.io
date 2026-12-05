@@ -131,7 +131,7 @@
 
     <div class="card" id="questionCard">
         <div class="gif-container">
-            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="можем посмотреть токийских мстителей(●'◡'●)" decoding="async">
+            <img src="https://klev.club" alt="можем посмотреть токийских мстителей(●'◡'●)" decoding="async">
         </div>
         <h1>пойдешь со мной гулять? 🥺 если не пойдёшь я тебя сьем) и попробуй нажать кнопку нет)</h1>
         <p id="subtitle">обещаю купить мороженку) и поразговарить о всякой фигне</p>
@@ -143,11 +143,11 @@
 
     <div class="card hidden" id="successCard">
         <div class="gif-container">
-            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="Ура!" decoding="async">
+            <img src="https://klev.club" alt="Ура!" decoding="async">
         </div>
         <h1>Урааа!</h1>
         <p id="detailsText"></p>
-        <a id="tgLink" href="https://t.me/RTPgo" class="tg-btn" target="_blank">Написать мне в тг ^_^</a>
+        <a id="tgLink" href="#" class="tg-btn" target="_blank">Написать мне в тг ^_^</a>
     </div>
 
     <script>
@@ -180,7 +180,10 @@
         let yesScale = 1;
 
         function moveNoButton(e) {
-            if (e) e.preventDefault();
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
             noClickCount++;
 
             const phraseIndex = Math.min(noClickCount - 1, phrases.length - 1);
@@ -195,8 +198,8 @@
 
             const padding = 24;
             const btnRect = noBtn.getBoundingClientRect();
-            const maxX = Math.max(padding, document.documentElement.clientWidth - btnRect.width - padding);
-            const maxY = Math.max(padding, document.documentElement.clientHeight - btnRect.height - padding);
+            const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
 
             const randomX = Math.floor(padding + Math.random() * (maxX - padding));
             const randomY = Math.floor(padding + Math.random() * (maxY - padding));
@@ -222,17 +225,20 @@
             }
         }
 
-        noBtn.addEventListener('pointerdown', moveNoButton);
-        noBtn.addEventListener('pointerenter', (e) => {
-            if (e.pointerType === 'mouse') moveNoButton(e);
-        });
+        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('click', moveNoButton);
 
-        yesBtn.addEventListener('click', () => {
+        function acceptInvite(e) {
+            if (e) e.preventDefault();
             questionCard.classList.add('hidden');
             successCard.classList.remove('hidden');
             noBtn.style.display = 'none';
             launchHearts();
-        });
+        }
+
+        yesBtn.addEventListener('click', acceptInvite);
+        yesBtn.addEventListener('touchend', acceptInvite);
     </script>
 </body>
 </html>
