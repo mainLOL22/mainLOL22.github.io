@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для Ани ✨</title>
+    <meta property="og:title" content="Привет, Аня! У меня к тебе один важный вопрос...">
+    <meta property="og:description" content="Нажми, чтобы открыть секретное приглашение )))">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 32px 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(252, 130, 100, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .gif-container img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            min-height: 60px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #yesBtn {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+            z-index: 2;
+        }
+
+        #yesBtn:active {
+            transform: scale(0.95);
+        }
+
+        #noBtn {
+            background: #f1f3f5;
+            color: #495057;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .tg-btn {
+            display: inline-block;
+            margin-top: 10px;
+            background: #2aabee;
+            color: white;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(42, 171, 238, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="questionCard">
+        <div class="gif-container">
+            <img src="https://giphy.com" alt="Милый котик">
+        </div>
+        <h1>Аня, пойдешь со мной гулять? 🥺</h1>
+        <p id="subtitle">Обещаю вкусный кофе, отличное настроение и минимум разговоров про баги в коде</p>
+        <div class="buttons">
+            <button id="yesBtn">Да, с радостью!</button>
+            <button id="noBtn">Нет</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="successCard">
+        <div class="gif-container">
+            <img src="https://giphy.com" alt="Ура!">
+        </div>
+        <h1>Урааа! Договорились! 🎉</h1>
+        <p id="detailsText"></p>
+        <a id="tgLink" href="#" class="tg-btn" target="_blank">Написать мне в Telegram 💌</a>
+    </div>
+
+    <script src="https://jsdelivr.net"></script>
+    <script>
+        /* === НАСТРОЙКИ (ЗАМЕНИ НА СВОИ) === */
+        const CONFIG = {
+            telegramUsername: "твой_ник_в_тг", // без символа @
+            meetingDetails: "Встречаемся в субботу в 17:00. Напиши мне, откуда тебя забрать или где удобнее встретиться ✨"
+        };
+
+        const phrases = [
+            "Точно нет?",
+            "А если подумать?",
+            "Кнопка сломалась!",
+            "Попробуй зеленую... то есть розовую!",
+            "Ну пожааалуйста 🥺",
+            "Я куплю тебе вкусняшку!",
+            "Не сдавайся, жми «Да»!"
+        ];
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const subtitle = document.getElementById('subtitle');
+        const questionCard = document.getElementById('questionCard');
+        const successCard = document.getElementById('successCard');
+        const detailsText = document.getElementById('detailsText');
+        const tgLink = document.getElementById('tgLink');
+
+        detailsText.textContent = CONFIG.meetingDetails;
+        tgLink.href = `https://t.me{CONFIG.telegramUsername}`;
+
+        let noClickCount = 0;
+        let yesScale = 1;
+
+        function moveNoButton(e) {
+            if (e) e.preventDefault();
+            
+            noClickCount++;
+            
+            // Меняем текст на кнопке «Нет»
+            const phraseIndex = Math.min(noClickCount - 1, phrases.length - 1);
+            noBtn.textContent = phrases[phraseIndex];
+
+            // Увеличиваем кнопку «Да»
+            yesScale += 0.15;
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // Перемещаем кнопку «Нет» в случайное место экрана
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            
+            const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Работает и для мыши, и для тапа на телефоне
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+        noBtn.addEventListener('click', moveNoButton);
+
+        yesBtn.addEventListener('click', () => {
+            questionCard.classList.add('hidden');
+            successCard.classList.remove('hidden');
+
+            // Салют из конфетти
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        });
+    </script>
+</body>
+</html>
