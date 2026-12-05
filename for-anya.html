@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Для Ани ✨</title>
     <meta property="og:title" content="откройте позязя)))">
     <meta property="og:description" content="Нажми, чтобы открыть секретное послание )))">
@@ -11,12 +11,12 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
             background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -25,15 +25,15 @@
         }
 
         .card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(10px);
+            background: #ffffff;
             border-radius: 24px;
             padding: 32px 24px;
             max-width: 400px;
             width: 100%;
             text-align: center;
             box-shadow: 0 15px 35px rgba(252, 130, 100, 0.25);
-            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
         }
 
         .gif-container img {
@@ -42,12 +42,13 @@
             object-fit: cover;
             border-radius: 16px;
             margin-bottom: 20px;
+            background: #fff5f5;
         }
 
         h1 {
-            font-size: 24px;
+            font-size: 22px;
             color: #333;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             line-height: 1.3;
         }
 
@@ -67,15 +68,15 @@
             min-height: 60px;
         }
 
-        button {
+        button, .tg-btn {
             border: none;
             border-radius: 14px;
-            padding: 14px 28px;
+            padding: 14px 26px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.2s ease;
             user-select: none;
+            touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -83,7 +84,8 @@
             background: #ff6b6b;
             color: white;
             box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
-            z-index: 2;
+            transition: transform 0.15s ease;
+            z-index: 3;
         }
 
         #yesBtn:active {
@@ -94,7 +96,7 @@
             background: #f1f3f5;
             color: #495057;
             position: relative;
-            z-index: 1;
+            z-index: 2;
         }
 
         .hidden {
@@ -107,10 +109,21 @@
             background: #2aabee;
             color: white;
             text-decoration: none;
-            padding: 14px 24px;
-            border-radius: 14px;
-            font-weight: 600;
             box-shadow: 0 6px 20px rgba(42, 171, 238, 0.35);
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 26px;
+            z-index: 1000;
+            will-change: transform, opacity;
+            animation: flyUp 2.4s ease-out forwards;
+        }
+
+        @keyframes flyUp {
+            0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 1; }
+            100% { transform: translate3d(0, -100vh, 0) scale(1.4); opacity: 0; }
         }
     </style>
 </head>
@@ -118,30 +131,28 @@
 
     <div class="card" id="questionCard">
         <div class="gif-container">
-            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="можем посмотреть токийских мстителей(●'◡'●)">
+            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="можем посмотреть токийских мстителей(●'◡'●)" decoding="async">
         </div>
         <h1>пойдешь со мной гулять? 🥺 если не пойдёшь я тебя сьем) и попробуй нажать кнопку нет)</h1>
         <p id="subtitle">обещаю купить мороженку) и поразговарить о всякой фигне</p>
         <div class="buttons">
-            <button id="yesBtn">Дяяяяяя с радостью!</button>
-            <button id="noBtn">Нет</button>
+            <button id="yesBtn" type="button">Дяяяяяя с радостью!</button>
+            <button id="noBtn" type="button">Нет</button>
         </div>
     </div>
 
     <div class="card hidden" id="successCard">
         <div class="gif-container">
-            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="Ура!">
+            <img src="https://memi.klev.club/uploads/posts/2024-04/thumbs/memi-klev-club-0dwe-p-memi-kotik-s-serdechkom-9.jpg" alt="Ура!" decoding="async">
         </div>
         <h1>Урааа!</h1>
         <p id="detailsText"></p>
-        <a id="tgLink" href="#" class="tg-btn" target="_blank">Написать мне в тг ^_^</a>
+        <a id="tgLink" href="https://t.me/RTPgo" class="tg-btn" target="_blank">Написать мне в тг ^_^</a>
     </div>
 
-    <script src="https://jsdelivr.net"></script>
     <script>
-        /* === НАСТРОЙКИ (ЗАМЕНИ НА СВОИ) === */
         const CONFIG = {
-            telegramUsername: "@RTPgo", // без символа @
+            telegramUsername: "RTPgo",
             meetingDetails: "напиши когда тебе удобно будет💜"
         };
 
@@ -157,43 +168,38 @@
 
         const yesBtn = document.getElementById('yesBtn');
         const noBtn = document.getElementById('noBtn');
-        const subtitle = document.getElementById('subtitle');
         const questionCard = document.getElementById('questionCard');
         const successCard = document.getElementById('successCard');
         const detailsText = document.getElementById('detailsText');
         const tgLink = document.getElementById('tgLink');
 
         detailsText.textContent = CONFIG.meetingDetails;
-        tgLink.href = `https://t.me/RTPgo`;
+        tgLink.href = "https://" + "t.me/" + CONFIG.telegramUsername;
 
         let noClickCount = 0;
         let yesScale = 1;
 
-            function moveNoButton(e) {
+        function moveNoButton(e) {
             if (e) e.preventDefault();
             noClickCount++;
 
-            // 1. Сначала меняем текст, чтобы узнать новую ширину кнопки
             const phraseIndex = Math.min(noClickCount - 1, phrases.length - 1);
             noBtn.textContent = phrases[phraseIndex];
 
-            // 2. Увеличиваем кнопку «Да» (но ограничиваем, чтобы не перекрыла весь экран)
             yesScale = Math.min(yesScale + 0.15, 2.2);
             yesBtn.style.transform = `scale(${yesScale})`;
 
-            // 3. Выносим кнопку в body, чтобы стили карточки не ломали координаты
             if (noBtn.parentElement !== document.body) {
                 document.body.appendChild(noBtn);
             }
 
-            // 4. Считаем безопасные границы экрана с отступом 24px от краев
             const padding = 24;
             const btnRect = noBtn.getBoundingClientRect();
-            const maxX = document.documentElement.clientWidth - btnRect.width - padding;
-            const maxY = document.documentElement.clientHeight - btnRect.height - padding;
+            const maxX = Math.max(padding, document.documentElement.clientWidth - btnRect.width - padding);
+            const maxY = Math.max(padding, document.documentElement.clientHeight - btnRect.height - padding);
 
-            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+            const randomX = Math.floor(padding + Math.random() * (maxX - padding));
+            const randomY = Math.floor(padding + Math.random() * (maxY - padding));
 
             noBtn.style.position = 'fixed';
             noBtn.style.zIndex = '999';
@@ -201,25 +207,31 @@
             noBtn.style.top = randomY + 'px';
         }
 
+        function launchHearts() {
+            const emojis = ['❤️', '💖', '💜', '✨', '🥰', '🎉'];
+            for (let i = 0; i < 35; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'heart-particle';
+                    el.textContent = emojis[i % emojis.length];
+                    el.style.left = (Math.random() * 92) + 'vw';
+                    el.style.top = '100vh';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 2400);
+                }, i * 55);
+            }
+        }
 
-        // Работает и для мыши, и для тапа на телефоне
-        noBtn.addEventListener('mouseover', moveNoButton);
-        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
-        noBtn.addEventListener('click', moveNoButton);
+        noBtn.addEventListener('pointerdown', moveNoButton);
+        noBtn.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') moveNoButton(e);
+        });
 
         yesBtn.addEventListener('click', () => {
             questionCard.classList.add('hidden');
             successCard.classList.remove('hidden');
-            noBtn.style.display = 'none'; // <-- добавь эту строчку, чтобы кнопка «Нет» точно исчезла
+            noBtn.style.display = 'none';
             launchHearts();
-        });
-
-            // Салют из конфетти
-            confetti({
-                particleCount: 100,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
         });
     </script>
 </body>
