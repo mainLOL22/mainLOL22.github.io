@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Рисовалка для обоев</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        body {
+            background: #121212;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+            touch-action: none;
+        }
+        #canvas-wrap {
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 1366 / 768;
+            background: #ffffff;
+            border: 3px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+        input[type="color"] {
+            width: 45px;
+            height: 45px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+        input[type="range"] { width: 100px; }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #2c2c2c;
+            color: #fff;
+        }
+        button:active { transform: scale(0.96); }
+        #send-btn { background: #2ea44f; }
+        #status { margin-top: 12px; font-size: 14px; color: #aaa; min-height: 20px; text-align: center; }
+        .hint { font-size: 12px; color: #777; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    <div class="hint">Поверни телефон горизонтально, чтобы было удобнее рисовать</div>
+    <div id="canvas-wrap">
+        <canvas id="canvas" width="1366" height="768"></canvas>
+    </div>
+
+    <div class="controls">
+        <input type="color" id="color" value="#000000" title="Цвет">
+        <input type="range" id="size" min="2" max="50" value="8" title="Толщина">
+        <button id="eraser">Ластик</button>
+        <button id="clear">Очистить</button>
+        <button id="send-btn">Отправить на обои</button>
+    </div>
+    <div id="status"></div>
+
+    <script>
+        const OWNER = 'mainLOL22';
+        const REPO = 'mainLOL22.github.io';
+        const BRANCH = 'rryy';
+        const FILE_PATH = '12345-anya.jpg';
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const colorPicker = document.getElementById('color');
+        const sizePicker = document.getElementById('size');
+        const statusDiv = document.getElementById('status');
+
+        let painting = false;
+        let isEraser = false;
+
+        function fillWhite() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        fillWhite();
+
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function startDraw(e) {
+            painting = true;
+            draw(e);
+        }
+
+        function endDraw() {
+            painting = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!painting) return;
+            e.preventDefault();
+            const { x, y } = getCoords(e);
+            ctx.lineWidth = sizePicker.value;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = isEraser ? '#ffffff' : colorPicker.value;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchend', endDraw);
+        canvas.addEventListener('touchmove', draw, { passive: false });
+
+        colorPicker.addEventListener('input', () => { isEraser = false; });
+        document.getElementById('eraser').addEventListener('click', () => { isEraser = true; });
+        document.getElementById('clear').addEventListener('click', () => {
+            if (confirm('Очистить весь рисунок?')) fillWhite();
+        });
+
+        function getToken() {
+            let token = localStorage.getItem('gh_token');
+            if (!token) {
+                token = prompt('Введи секретный ключ доступа (один раз):');
+                if (token) localStorage.setItem('gh_token', token.trim());
+            }
+            return token;
+        }
+
+        document.getElementById('send-btn').addEventListener('click', async () => {
+            const token = getToken();
+            if (!token) return;
+
+            statusDiv.textContent = 'Отправка на компьютер...';
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            const base64Content = dataUrl.split(',')[1];
+            const apiUrl = `https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`;
+
+            try {
+                let sha = null;
+                const getRes = await fetch(`${apiUrl}?ref=${BRANCH}`, {
+                    headers: { 'Authorization': `token ${token}` }
+                });
+                if (getRes.ok) {
+                    const fileData = await getRes.json();
+                    sha = fileData.sha;
+                }
+
+                const body = {
+                    message: 'Update wallpaper from Anya',
+                    content: base64Content,
+                    branch: BRANCH
+                };
+                if (sha) body.sha = sha;
+
+                const putRes = await fetch(apiUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (putRes.ok) {
+                    statusDiv.textContent = 'Готово! Картинка отправлена на рабочий стол.';
+                } else {
+                    const err = await putRes.json();
+                    if (putRes.status === 401) localStorage.removeItem('gh_token');
+                    statusDiv.textContent = 'Ошибка: ' + err.message;
+                }
+            } catch (error) {
+                statusDiv.textContent = 'Ошибка сети: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
