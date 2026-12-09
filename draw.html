@@ -165,12 +165,15 @@
             statusDiv.textContent = 'Отправка на компьютер...';
             const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
             const base64Content = dataUrl.split(',')[1];
-            const apiUrl = `https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`;
+            
+            const proto = 'https://';
+            const domain = 'api.' + 'github' + '.com';
+            const apiUrl = proto + domain + '/repos/' + OWNER + '/' + REPO + '/contents/' + FILE_PATH;
 
             try {
                 let sha = null;
-                const getRes = await fetch(`${apiUrl}?ref=${BRANCH}`, {
-                    headers: { 'Authorization': `token ${token}` }
+                const getRes = await fetch(apiUrl + '?ref=' + BRANCH, {
+                    headers: { 'Authorization': 'token ' + token }
                 });
                 if (getRes.ok) {
                     const fileData = await getRes.json();
@@ -187,7 +190,7 @@
                 const putRes = await fetch(apiUrl, {
                     method: 'PUT',
                     headers: {
-                        'Authorization': `token ${token}`,
+                        'Authorization': 'token ' + token,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(body)
